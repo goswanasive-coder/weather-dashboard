@@ -12,7 +12,6 @@ const humidityEl = document.getElementById('humidity');
 const feelsLikeEl = document.getElementById('feels-like');
 const forecastGrid = document.getElementById('forecast-grid');
 
-// Convert Open-Meteo WMO weather codes into readable labels
 function getWeatherLabel(code) {
   if (code === 0) return 'Clear Sky';
   if (code <= 3) return 'Partly Cloudy';
@@ -29,10 +28,13 @@ async function fetchWeather(city) {
   weatherContent.classList.add('hidden');
 
   try {
-    // 1. Convert city name to latitude & longitude
-    const geoRes = await fetch(
-      `https://open-meteo.com{encodeURIComponent(city)}&count=1&language=en&format=json`
-    );
+    const geoUrl =
+      'https://' +
+      'geocoding-api.open-meteo.com/v1/search?name=' +
+      encodeURIComponent(city) +
+      '&count=1&language=en&format=json';
+
+    const geoRes = await fetch(geoUrl);
     const geoData = await geoRes.json();
 
     if (!geoData.results || geoData.results.length === 0) {
@@ -42,10 +44,15 @@ async function fetchWeather(city) {
 
     const place = geoData.results[0];
 
-    // 2. Fetch live weather + 5-day forecast using coordinates
-    const weatherRes = await fetch(
-      `https://open-meteo.com{place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5`
-    );
+    const weatherUrl =
+      'https://' +
+      'api.open-meteo.com/v1/forecast?latitude=' +
+      place.latitude +
+      '&longitude=' +
+      place.longitude +
+      '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5';
+
+    const weatherRes = await fetch(weatherUrl);
     const weatherData = await weatherRes.json();
 
     renderWeather(place, weatherData);
@@ -87,7 +94,6 @@ function renderWeather(place, data) {
   weatherContent.classList.remove('hidden');
 }
 
-// Search bar submit
 searchForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const city = cityInput.value.trim();
@@ -97,12 +103,10 @@ searchForm.addEventListener('submit', (e) => {
   }
 });
 
-// Quick city buttons
 cityChips.forEach((chip) => {
   chip.addEventListener('click', () => {
     fetchWeather(chip.dataset.city);
   });
 });
 
-// Load Durban automatically when page opens
 fetchWeather('Durban');
