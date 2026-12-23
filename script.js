@@ -28,13 +28,17 @@ async function fetchWeather(city) {
   weatherContent.classList.add('hidden');
 
   try {
-    const geoUrl =
-      'https://' +
-      'geocoding-api.open-meteo.com/v1/search?name=' +
-      encodeURIComponent(city) +
-      '&count=1&language=en&format=json';
+    const geoParams = new URLSearchParams({
+      name: city,
+      count: '1',
+      language: 'en',
+      format: 'json'
+    });
 
-    const geoRes = await fetch(geoUrl);
+    const geoRes = await fetch(`https://open-meteo.com{geoParams.toString()}`);
+    if (!geoRes.ok) {
+      throw new Error(`Geocoding error (${geoRes.status})`);
+    }
     const geoData = await geoRes.json();
 
     if (!geoData.results || geoData.results.length === 0) {
@@ -44,20 +48,24 @@ async function fetchWeather(city) {
 
     const place = geoData.results[0];
 
-    const weatherUrl =
-      'https://' +
-      'api.open-meteo.com/v1/forecast?latitude=' +
-      place.latitude +
-      '&longitude=' +
-      place.longitude +
-      '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5';
+    const weatherParams = new URLSearchParams({
+      latitude: place.latitude,
+      longitude: place.longitude,
+      current: 'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m',
+      daily: 'weather_code,temperature_2m_max,temperature_2m_min',
+      timezone: 'auto',
+      forecast_days: '5'
+    });
 
-    const weatherRes = await fetch(weatherUrl);
+    const weatherRes = await fetch(`https://open-meteo.com{weatherParams.toString()}`);
+    if (!weatherRes.ok) {
+      throw new Error(`Forecast error (${weatherRes.status})`);
+    }
     const weatherData = await weatherRes.json();
 
     renderWeather(place, weatherData);
   } catch (error) {
-    statusMsg.textContent = 'Unable to load weather data. Please check your connection and try again.';
+    statusMsg.textContent = `Error: ${error.message}`;
   }
 }
 
