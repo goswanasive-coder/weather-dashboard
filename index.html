@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyCast | Live Weather Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="dashboard">
+    <header>
+      <h1>SkyCast Weather</h1>
+      <form id="search-form" class="search-box">
+        <input type="text" id="city-input" placeholder="Search city (e.g. Durban, Cape Town)..." required>
+        <button type="submit">Search</button>
+      </form>
+    </header>
+
+    <div class="quick-cities">
+      <button class="city-chip" data-city="Durban">Durban</button>
+      <button class="city-chip" data-city="Cape Town">Cape Town</button>
+      <button class="city-chip" data-city="Johannesburg">Johannesburg</button>
+      <button class="city-chip" data-city="London">London</button>
+    </div>
+
+    <p id="status-msg" class="status-msg"></p>
+
+    <main id="weather-content" class="weather-content hidden">
+      <section class="current-card">
+        <div>
+          <h2 id="city-name">--</h2>
+          <p id="weather-desc">--</p>
+        </div>
+        <div class="temp-display">
+          <span id="current-temp">--°C</span>
+        </div>
+      </section>
+
+      <section class="stats-grid">
+        <div class="stat-box">
+          <span>Wind Speed</span>
+          <strong id="wind-speed">-- km/h</strong>
+        </div>
+        <div class="stat-box">
+          <span>Humidity</span>
+          <strong id="humidity">--%</strong>
+        </div>
+        <div class="stat-box">
+          <span>Feels Like</span>
+          <strong id="feels-like">--°C</strong>
+        </div>
+      </section>
+
+      <section class="forecast-section">
+        <h3>5-Day Forecast</h3>
+        <div id="forecast-grid" class="forecast-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
